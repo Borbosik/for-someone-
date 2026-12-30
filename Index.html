@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Алина</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #05060a;
+    position: relative;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  /* ---------- Ночное небо ---------- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 70% 15%, rgba(120,150,220,.14) 0%, transparent 55%),
+      radial-gradient(ellipse at 30% 80%, rgba(80,100,160,.10) 0%, transparent 60%),
+      linear-gradient(180deg, #060810 0%, #0a0e1a 45%, #0d1220 70%, #101828 100%);
+    pointer-events: none;
+  }
+
+  .sky::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 12%, rgba(220,230,255,.8), transparent),
+      radial-gradient(1px 1px at 18% 28%, rgba(200,215,255,.7), transparent),
+      radial-gradient(2px 2px at 32% 8%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 45% 22%, rgba(210,225,255,.6), transparent),
+      radial-gradient(1.5px 1.5px at 58% 6%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 72% 30%, rgba(200,215,255,.6), transparent),
+      radial-gradient(2px 2px at 85% 14%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 92% 40%, rgba(210,225,255,.5), transparent),
+      radial-gradient(1px 1px at 25% 48%, rgba(200,215,255,.5), transparent),
+      radial-gradient(1.5px 1.5px at 65% 52%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 12% 60%, rgba(210,225,255,.4), transparent),
+      radial-gradient(1px 1px at 78% 66%, rgba(200,215,255,.5), transparent),
+      radial-gradient(1.5px 1.5px at 40% 75%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 90% 80%, rgba(210,225,255,.4), transparent),
+      radial-gradient(1px 1px at 5% 85%, rgba(200,215,255,.4), transparent);
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+
+  /* ---------- Луна ---------- */
+  .moon {
+    position: fixed;
+    top: 7%;
+    right: 9%;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    z-index: 1;
+    background: radial-gradient(circle at 38% 35%, #fdfbf0 0%, #e8e4d0 40%, #c9c4ae 75%, #a8a48f 100%);
+    box-shadow:
+      0 0 30px 8px rgba(255,250,220,.35),
+      0 0 80px 30px rgba(200,215,255,.18),
+      0 0 140px 60px rgba(160,190,255,.10);
+    animation: moonGlow 6s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 28px 6px rgba(255,250,220,.30), 0 0 75px 28px rgba(200,215,255,.16), 0 0 130px 55px rgba(160,190,255,.09); }
+    to   { box-shadow: 0 0 36px 12px rgba(255,250,220,.42), 0 0 90px 36px rgba(200,215,255,.22), 0 0 155px 70px rgba(160,190,255,.13); }
+  }
+  .moon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(150,145,125,.45) 0 6px, transparent 7px),
+      radial-gradient(circle at 62% 40%, rgba(150,145,125,.35) 0 4px, transparent 5px),
+      radial-gradient(circle at 45% 68%, rgba(150,145,125,.4) 0 7px, transparent 8px),
+      radial-gradient(circle at 72% 72%, rgba(150,145,125,.3) 0 3px, transparent 4px),
+      radial-gradient(circle at 25% 62%, rgba(150,145,125,.3) 0 3px, transparent 4px);
+  }
+  .moon::after {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(220,230,255,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 480px) {
+    .moon { width: 66px; height: 66px; top: 5%; right: 7%; }
+  }
+
+  /* ---------- Сцена ---------- */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    z-index: 2;
+    min-height: 70vh;
+  }
+
+  /* ---------- Старт ---------- */
+  .intro {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    opacity: 0;
+    animation: fadeIn 2.2s ease 0.9s forwards;
+    z-index: 5;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .sorry {
+    font-size: clamp(28px, 8.5vw, 42px);
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #c9d2f0;
+    margin-bottom: 10px;
+    text-shadow: 0 0 30px rgba(140,170,255,.25);
+  }
+  .sorry .dots::after {
+    content: '';
+    animation: dots 2.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+    100% { content: ''; }
+  }
+
+  .sorry-sub {
+    font-size: clamp(13px, 4vw, 15px);
+    font-style: italic;
+    color: #8a94b8;
+    opacity: .8;
+    margin-bottom: 34px;
+  }
+
+  /* ---------- Выбор ---------- */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeIn 1.8s ease 3s forwards;
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .choices.hide {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    animation: none;
+  }
+
+  .choice {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 15px 22px;
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid rgba(180,200,255,.22);
+    border-radius: 14px;
+    cursor: pointer;
+    color: #eef2ff;
+    background: rgba(180,200,255,.06);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: transform .18s ease, background .25s ease, border-color .25s ease;
+    touch-action: manipulation;
+  }
+  .choice:active {
+    transform: scale(.97);
+    background: rgba(180,200,255,.16);
+  }
+  @media (hover: hover) {
+    .choice:hover {
+      background: rgba(180,200,255,.13);
+      border-color: rgba(180,200,255,.45);
+    }
+  }
+
+  /* ---------- Лунная поляна (фон) ---------- */
+  .glade {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30vh;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(14,22,38,0) 0%, #0e1626 35%, #0a101c 100%);
+  }
+
+  /* ---------- Дерево + холм ---------- */
+  .tree-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 0;
+    overflow: visible;
+    transition: height 1s ease;
+    pointer-events: none;
+    margin-bottom: 0;
+  }
+  .tree-wrap.grow {
+    height: 62vh;
+    max-height: 480px;
+  }
+
+  #tree {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+    filter: drop-shadow(0 0 30px rgba(120,150,220,.12));
+  }
+
+  .branch {
+    fill: none;
+    stroke: #7a5a3a;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(255,180,120,.15));
+  }
+  .branch-thin {
+    fill: none;
+    stroke: #6b4d32;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Холм */
+  .hill {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .hill.show { opacity: 1; }
+
+  .leaf-shape {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(.15) rotate(0deg);
+    transition: opacity .6s ease, transform .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .leaf-shape.pop {
+    opacity: 1;
+    transform: scale(1) rotate(var(--rot, 0deg));
+  }
+
+  .peach-fruit {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(.15);
+    transition: opacity .7s ease, transform .8s cubic-bezier(.34,1.56,.64,1);
+    filter: drop-shadow(0 0 10px rgba(255,150,100,.55));
+  }
+  .peach-fruit.pop {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Подпись */
+  .finale {
+    position: relative;
+    margin-top: 10px;
+    font-size: clamp(15px, 4.4vw, 18px);
+    font-style: italic;
+    color: #e8d4c0;
+    opacity: 0;
+    transition: opacity 2.2s ease;
+    text-align: center;
+    max-width: 360px;
+    letter-spacing: .3px;
+    text-shadow: 0 0 20px rgba(140,170,255,.2);
+    z-index: 3;
+  }
+  .finale.show { opacity: .92; }
+  .finale .heart {
+    display: inline-block;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    25%      { transform: scale(1.25); }
+    50%      { transform: scale(1.05); }
+    75%      { transform: scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="sky"></div>
+  <div class="moon"></div>
+  <div class="glade"></div>
+
+  <div class="stage">
+    <div class="intro" id="intro">
+      <div class="sorry">прости чтоли<span class="dots"></span></div>
+      <div class="sorry-sub">всему своё время</div>
+
+      <div class="choices" id="choices">
+        <button class="choice" data-answer="full">Прощаю</button>
+        <button class="choice" data-answer="soft">Прощаю, но не сильно</button>
+      </div>
+    </div>
+
+    <div class="tree-wrap" id="treeWrap">
+      <svg id="tree" viewBox="0 0 400 540" preserveAspectRatio="xMidYMax meet">
+        <!-- Холм -->
+        <g id="hillGroup" class="hill">
+          <!-- Тень под деревом -->
+          <ellipse cx="200" cy="505" rx="120" ry="18" fill="rgba(0,0,0,.45)"/>
+          <!-- Основной холм -->
+          <path d="M40 540 Q 200 420 360 540 Z" fill="url(#hillGrad)"/>
+          <!-- Верхний блик -->
+          <path d="M70 540 Q 200 440 330 540 Z" fill="url(#hillGlow)" opacity=".55"/>
+          <!-- Травинки -->
+          <g stroke="#3d6b4a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7">
+            <path d="M110 522 Q 108 512 112 505"/>
+            <path d="M132 512 Q 130 500 135 494"/>
+            <path d="M270 510 Q 273 500 268 493"/>
+            <path d="M292 520 Q 290 510 295 503"/>
+            <path d="M160 502 Q 158 494 163 488"/>
+            <path d="M240 500 Q 243 492 238 486"/>
+          </g>
+        </g>
+
+        <g id="roots"></g>
+        <g id="branches"></g>
+        <g id="twigs"></g>
+        <g id="leaves"></g>
+        <g id="peaches"></g>
+      </svg>
+    </div>
+
+    <div class="finale" id="finale">тебе хоть целое дерево <span class="heart">💢</span>)</div>
+  </div>
+
+<script>
+  const choices = document.getElementById('choices');
+  const treeWrap = document.getElementById('treeWrap');
+  const finale = document.getElementById('finale');
+  const rootsGroup = document.getElementById('roots');
+  const branchesGroup = document.getElementById('branches');
+  const twigsGroup = document.getElementById('twigs');
+  const leavesGroup = document.getElementById('leaves');
+  const peachesGroup = document.getElementById('peaches');
+  const intro = document.getElementById('intro');
+  const hillGroup = document.getElementById('hillGroup');
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- Дефсы ---------- */
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  defs.innerHTML = `
+    <radialGradient id="peachGrad" cx="35%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#ffd9a8"/>
+      <stop offset="55%" stop-color="#ff9e7a"/>
+      <stop offset="100%" stop-color="#e06a52"/>
+    </radialGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ed98e"/>
+      <stop offset="100%" stop-color="#3f7a4a"/>
+    </linearGradient>
+    <linearGradient id="leafGrad2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a8e6a0"/>
+      <stop offset="100%" stop-color="#4f8a55"/>
+    </linearGradient>
+    <linearGradient id="leafGrad3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#76c47a"/>
+      <stop offset="100%" stop-color="#356b40"/>
+    </linearGradient>
+    <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a3d5c"/>
+      <stop offset="60%" stop-color="#1a2a44"/>
+      <stop offset="100%" stop-color="#0c1526"/>
+    </linearGradient>
+    <radialGradient id="hillGlow" cx="50%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="rgba(140,170,230,.55)"/>
+      <stop offset="70%" stop-color="rgba(60,90,150,.15)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+  `;
+  document.getElementById('tree').prepend(defs);
+
+  /* ---------- Выбор ---------- */
+  let chosen = false;
+  document.querySelectorAll('.choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (chosen) return;
+      chosen = true;
+      choices.classList.add('hide');
+
+      setTimeout(() => {
+        intro.style.transition = 'opacity 1.1s ease, transform 1.1s ease';
+        intro.style.opacity = '0';
+        intro.style.transform = 'translateX(-50%) translateY(-20px)';
+      }, 220);
+
+      setTimeout(startTree, 1400);
+    });
+  });
+
+  /* ---------- Дерево ---------- */
+  function startTree() {
+    treeWrap.classList.add('grow');
+    // Холм проявляется сразу
+    setTimeout(() => hillGroup.classList.add('show'), 200);
+
+    // Корни — уходят в холм
+    const rootDefs = [
+      'M200 470 Q 168 482 138 498',
+      'M200 470 Q 232 482 262 498',
+      'M200 476 Q 182 488 166 502',
+      'M200 476 Q 218 488 234 502'
+    ];
+    rootDefs.forEach((d, i) => {
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('class', 'branch');
+      p.setAttribute('d', d);
+      p.setAttribute('stroke-width', 5 - i * 0.5);
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+      p.style.transition = `stroke-dashoffset 1s ease-out ${i * 120}ms`;
+      rootsGroup.appendChild(p);
+      requestAnimationFrame(() => {
+        setTimeout(() => { p.style.strokeDashoffset = 0; }, 30);
+      });
+    });
+
+    // Ствол — начинается с вершины холма (y≈470) и идёт вверх
+    const trunk = document.createElementNS(SVG_NS, 'path');
+    trunk.setAttribute('class', 'branch');
+    trunk.setAttribute('d', 'M200 478 C202 430 196 380 200 320 C203 280 199 250 200 220');
+    trunk.setAttribute('stroke-width', 17);
+    const trunkLen = trunk.getTotalLength();
+    trunk.style.strokeDasharray = trunkLen;
+    trunk.style.strokeDashoffset = trunkLen;
+    trunk.style.transition = 'stroke-dashoffset 2.2s ease-out';
+    branchesGroup.appendChild(trunk);
+    requestAnimationFrame(() => {
+      trunk.style.strokeDashoffset = 0;
+    });
+
+    // Ветви (координаты чуть подняты, т.к. ствол начинается выше)
+    const branchDefs = [
+      [200, 340, 175, 310, 135, 280, 10, 900],
+      [200, 340, 225, 305, 270, 275, 10, 1000],
+      [200, 310, 170, 275, 130, 240, 8, 1200],
+      [200, 310, 230, 270, 275, 238, 8, 1300],
+      [200, 280, 180, 245, 155, 205, 7, 1450],
+      [200, 280, 220, 240, 250, 202, 7, 1550],
+      [200, 260, 195, 220, 175, 180, 6, 1700],
+      [200, 260, 205, 218, 230, 178, 6, 1800],
+      [200, 240, 185, 195, 165, 150, 5, 1950],
+      [200, 240, 215, 192, 240, 148, 5, 2050],
+      [200, 220, 200, 175, 200, 130, 5, 2200],
+      [145, 285, 125, 260, 105, 240, 4, 1450],
+      [260, 280, 280, 255, 300, 235, 4, 1500],
+      [165, 240, 150, 210, 135, 185, 4, 1750],
+      [238, 238, 255, 210, 270, 185, 4, 1800],
+    ];
+
+    const leafSpots = [];
+    const peachSpots = [];
+
+    function bezierPoint(x1, y1, cx, cy, x2, y2, t) {
+      const inv = 1 - t;
+      return {
+        x: inv * inv * x1 + 2 * inv * t * cx + t * t * x2,
+        y: inv * inv * y1 + 2 * inv * t * cy + t * t * y2
+      };
+    }
+
+    branchDefs.forEach(([x1, y1, cx, cy, x2, y2, w, delay]) => {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', 'branch');
+      path.setAttribute('d', `M${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+      path.setAttribute('stroke-width', w);
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.style.transition = `stroke-dashoffset 1.2s ease-out ${delay}ms`;
+      branchesGroup.appendChild(path);
+      requestAnimationFrame(() => {
+        setTimeout(() => { path.style.strokeDashoffset = 0; }, 30);
+      });
+
+      const alongCount = 6 + Math.floor(Math.random() * 3);
+      for (let i = 1; i <= alongCount; i++) {
+        const t = i / (alongCount + 1);
+        const p = bezierPoint(x1, y1, cx, cy, x2, y2, t);
+        const side = (i % 2 === 0) ? 1 : -1;
+        const offX = side * (4 + Math.random() * 6);
+        const offY = (Math.random() * 6 - 3);
+        leafSpots.push({
+          x: p.x + offX,
+          y: p.y + offY,
+          delay: delay + 700 + i * 60
+        });
+      }
+
+      const twigCount = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < twigCount; i++) {
+        const t = 0.35 + Math.random() * 0.55;
+        const base = bezierPoint(x1, y1, cx, cy, x2, y2, t);
+        const ang = (-40 + Math.random() * 80) * Math.PI / 180;
+        const twigLen = 14 + Math.random() * 12;
+        const tx = base.x + Math.cos(ang) * twigLen;
+        const ty = base.y + Math.sin(ang) * twigLen - 6;
+        const mx = (base.x + tx) / 2 + (Math.random() * 6 - 3);
+        const my = (base.y + ty) / 2 - 4;
+
+        const twig = document.createElementNS(SVG_NS, 'path');
+        twig.setAttribute('class', 'branch-thin');
+        twig.setAttribute('d', `M${base.x} ${base.y} Q ${mx} ${my} ${tx} ${ty}`);
+        twig.setAttribute('stroke-width', 2.5);
+        const tlen = twig.getTotalLength();
+        twig.style.strokeDasharray = tlen;
+        twig.style.strokeDashoffset = tlen;
+        twig.style.transition = `stroke-dashoffset .7s ease-out ${delay + 500 + i * 100}ms`;
+        twigsGroup.appendChild(twig);
+        requestAnimationFrame(() => {
+          setTimeout(() => { twig.style.strokeDashoffset = 0; }, 30);
+        });
+
+        const twigLeafCount = 2 + Math.floor(Math.random() * 2);
+        for (let j = 1; j <= twigLeafCount; j++) {
+          const tt = j / (twigLeafCount + 1);
+          const lp = bezierPoint(base.x, base.y, mx, my, tx, ty, tt);
+          leafSpots.push({
+            x: lp.x + (Math.random() * 6 - 3),
+            y: lp.y + (Math.random() * 6 - 3),
+            delay: delay + 900 + i * 100 + j * 60
+          });
+        }
+
+        if (Math.random() > 0.6) {
+          peachSpots.push({
+            x: tx,
+            y: ty,
+            r: 9 + Math.random() * 3,
+            delay: delay + 1100 + i * 100
+          });
+        }
+      }
+
+      if (Math.random() > 0.25) {
+        peachSpots.push({
+          x: x2,
+          y: y2,
+          r: 11 + Math.random() * 4,
+          delay: delay + 1250
+        });
+      }
+    });
+
+    // Персики в кроне
+    peachSpots.push({ x: 178, y: 140, r: 12, delay: 3000 });
+    peachSpots.push({ x: 224, y: 136, r: 11.5, delay: 3150 });
+    peachSpots.push({ x: 200, y: 120, r: 11, delay: 3250 });
+    peachSpots.push({ x: 150, y: 200, r: 10.5, delay: 2900 });
+    peachSpots.push({ x: 252, y: 198, r: 10.5, delay: 2950 });
+
+    leafSpots.forEach(s => {
+      setTimeout(() => addLeaf(s.x, s.y), s.delay);
+    });
+
+    peachSpots.forEach(s => {
+      setTimeout(() => addPeach(s.x, s.y, s.r), s.delay);
+    });
+
+    setTimeout(() => finale.classList.add('show'), 4300);
+  }
+
+  function addLeaf(x, y) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'leaf-shape');
+
+    const leaf = document.createElementNS(SVG_NS, 'path');
+    leaf.setAttribute('d', 'M0 0 Q 5 -7 16 0 Q 5 7 0 0 Z');
+    const grads = ['url(#leafGrad)', 'url(#leafGrad2)', 'url(#leafGrad3)'];
+    leaf.setAttribute('fill', grads[Math.floor(Math.random() * grads.length)]);
+    leaf.setAttribute('transform', `translate(${x} ${y})`);
+
+    g.appendChild(leaf);
+
+    const rot = (Math.random() * 360).toFixed(0) + 'deg';
+    g.style.setProperty('--rot', rot);
+
+    leavesGroup.appendChild(g);
+
+    setTimeout(() => g.classList.add('pop'), 60);
+  }
+
+  function addPeach(x, y, r) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'peach-fruit');
+
+    const body = document.createElementNS(SVG_NS, 'circle');
+    body.setAttribute('cx', x);
+    body.setAttribute('cy', y);
+    body.setAttribute('r', r);
+    body.setAttribute('fill', 'url(#peachGrad)');
+    g.appendChild(body);
+
+    const cleft = document.createElementNS(SVG_NS, 'path');
+    cleft.setAttribute('d', `M${x} ${y - r} Q ${x + r * .25} ${y} ${x} ${y + r}`);
+    cleft.setAttribute('fill', 'none');
+    cleft.setAttribute('stroke', 'rgba(180,80,60,.35)');
+    cleft.setAttribute('stroke-width', Math.max(1, r * .08));
+    g.appendChild(cleft);
+
+    const shine = document.createElementNS(SVG_NS, 'circle');
+    shine.setAttribute('cx', x - r * .32);
+    shine.setAttribute('cy', y - r * .32);
+    shine.setAttribute('r', r * .28);
+    shine.setAttribute('fill', 'rgba(255,255,255,.55)');
+    g.appendChild(shine);
+
+    const leaf = document.createElementNS(SVG_NS, 'ellipse');
+    leaf.setAttribute('cx', x + r * .55);
+    leaf.setAttribute('cy', y - r * .65);
+    leaf.setAttribute('rx', r * .55);
+    leaf.setAttribute('ry', r * .24);
+    leaf.setAttribute('fill', '#5a8a4a');
+    leaf.setAttribute('transform', `rotate(-35 ${x + r * .55} ${y - r * .65})`);
+    g.appendChild(leaf);
+
+    peachesGroup.appendChild(g);
+    setTimeout(() => g.classList.add('pop'), 80);
+  }
+</script>
+
+</body>
+</html>
